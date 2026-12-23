@@ -71,10 +71,7 @@ study_eval <- function(study) {
             }
           }
 
-          corrob <- corrob_pieces %>%
-            paste(collapse = "") %>%
-            parse(text = .) %>%
-            eval(envir = .GlobalEnv)
+          corrob <- eval_pieces(corrob_pieces)
         }, error = function(e) {
           warning("Hypothesis ", h$id, " has an error in the evaluation criteria for corroboration: ", h$corroboration$evaluation)
           corrob <<- FALSE
@@ -99,10 +96,7 @@ study_eval <- function(study) {
             }
           }
 
-          falsify <- falsify_pieces %>%
-            paste(collapse = "") %>%
-            parse(text = .) %>%
-            eval(envir = .GlobalEnv)
+          falsify <- eval_pieces(falsify_pieces)
         }, error = function(e) {
           warning("Hypothesis ", h$id, " has an error in the evaluation criteria for falsification: ", h$falsification$evaluation)
           falsify <<- FALSE
@@ -182,4 +176,26 @@ eval_summary <- function(study) {
   }
 
   trimws(eval_summary)
+}
+
+#' Evaluate the pieces of a hypothesis evaluation
+#'
+#' Only logical values, brackets and the operators &, | and ! are allowed, so an evaluation (e.g., from a study file) can never run other code.
+#'
+#' @param pieces vector of pieces, with criteria replaced by their conclusions
+#'
+#' @return logical value
+#' @keywords internal
+#'
+eval_pieces <- function(pieces) {
+  pieces <- as.character(pieces)
+  pieces[is.na(pieces)] <- "NA"
+  allowed <- c("", "(", ")", "&", "|", "!", "TRUE", "FALSE", "NA")
+  if (!all(pieces %in% allowed)) {
+    stop("Evaluations can only contain criteria, brackets, &, |, and !")
+  }
+
+  paste(pieces, collapse = "") %>%
+    parse(text = .) %>%
+    eval(envir = baseenv())
 }

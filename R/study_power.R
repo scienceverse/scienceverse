@@ -164,11 +164,7 @@ study_power <- function(study, rep = 100) {
             }
           }
 
-          corrob <- sapply(cp, function(x) {
-            paste(x, collapse = "") %>%
-              parse(text = .) %>%
-              eval(envir = .GlobalEnv)
-          })
+          corrob <- sapply(cp, eval_pieces)
         }, error = function(e) {
           warning("Hypothesis ", h$id, " has an error in the evaluation criteria for corroboration: ", h$corroboration$evaluation)
           corrob <<- FALSE
@@ -199,11 +195,7 @@ study_power <- function(study, rep = 100) {
             }
           }
 
-          falsify <- sapply(fp, function(x) {
-            paste(x, collapse = "") %>%
-              parse(text = .) %>%
-              eval(envir = .GlobalEnv)
-          })
+          falsify <- sapply(fp, eval_pieces)
         }, error = function(e) {
           warning("Hypothesis ", h$id, " has an error in the evaluation criteria for falsification: ", h$falsification$evaluation)
           falsify <<- FALSE

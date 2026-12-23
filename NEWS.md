@@ -1,3 +1,9 @@
+# scienceverse 0.0.0.9023 (2026-12-23)
+
+* `scivrs_app()` is now the only way to start the app, and it can only be reached from your own computer, because the app runs analysis code. Hosted copies show a message instead.
+* Loading a study or adding an analysis only defines the analysis functions and never runs their code
+* Evaluations of hypotheses can only contain criteria, brackets, `&`, `|`, and `!`
+
 # scienceverse 0.0.0.9021 (2024-05-03)
 
 * `study_from_xml()` loads directories of xml files

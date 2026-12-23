@@ -166,17 +166,17 @@ update_analysis <- function(study, id, code = NULL,
 #' @keywords internal
 #'
 make_func <- function(func, code, envir = .GlobalEnv) {
-  p <- paste0(
-    fix_id(func),
-    " <- function() {\n  ",
-    paste(code, collapse = "\n  ") %>% trimws(),
-    "\n}"
-  )
-
-  tryCatch(eval(parse(text = p), envir = envir),
-           error = function(e) {
-             stop("The function ", func, " has errors.")
-           })
+  # parse the code by itself and set it as the body of the function, so that
+  # code with unmatched brackets cannot run while the function is defined
+  body <- tryCatch(parse(text = paste(code, collapse = "\n"), keep.source = FALSE),
+                   error = function(e) {
+                     stop("The function ", func, " has errors.")
+                   })
+  f <- function() {}
+  body(f) <- as.call(c(as.name("{"), as.list(body)))
+  environment(f) <- envir
+  attr(f, "srcref") <- NULL
+  assign(fix_id(func), f, envir = envir)
 }
 
 #' Make return list

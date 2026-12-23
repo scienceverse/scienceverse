@@ -15,6 +15,9 @@ scivrs_app(study = NULL, ...)
 A study object created or edited by the app
 }
 \description{
+The app runs the analysis code in a study, so it only starts through this function and can only be reached from your own computer. It should never be put on a public server.
+}
+\details{
 Create a meta-study file interactively in a shiny app that runs locally in RStudio or your web browser (recommended). It does not connect to the web at all, so your data are completely private.
 }
 \examples{
