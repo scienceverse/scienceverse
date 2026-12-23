@@ -1,5 +1,7 @@
 #' Launch Shiny App
 #'
+#' The app runs the analysis code in a study, so it only starts through this function and can only be reached from your own computer. It should never be put on a public server.
+#'
 #' Create a meta-study file interactively in a shiny app that runs locally in RStudio or your web browser (recommended). It does not connect to the web at all, so your data are completely private.
 #'
 #' @param study optional study to load
@@ -18,6 +20,8 @@ scivrs_app <- function(study = NULL, ...) {
     stop("The argument study must be a study object created by scienceverse, or NULL to create it entirely in the app.")
   }
 
+  check_local_host(list(...)$host)
+
   # check required packages
   pckgs <- c("shiny", "shinydashboard", "shinyjs",
              "shiny.i18n", "DT", "dplyr", "tidyr")
@@ -33,9 +37,30 @@ scivrs_app <- function(study = NULL, ...) {
     # ss <- lapply(all, class) |> sapply(\(x) "scivrs_study" %in% x)
     # sss <- all[ss]
 
+    opts <- options(scienceverse.local_app = TRUE,
+                    shiny.host = "127.0.0.1")
+    on.exit(options(opts), add = TRUE)
+
     shiny::runApp(appDir = system.file("app", package = "scienceverse"), ...)
   } else {
     warning("You need to install the following packages to run the app: ",
             paste(names(req_pckgs[!req_pckgs]), collapse = ", "))
   }
+}
+
+#' Check that the app is only reachable from this computer
+#'
+#' The app runs analysis code, so other computers should never be able to connect to it.
+#'
+#' @param host the host argument for shiny::runApp, or NULL
+#'
+#' @return TRUE, or an error
+#' @keywords internal
+#'
+check_local_host <- function(host = NULL) {
+  if (!is.null(host) && !isTRUE(host %in% c("127.0.0.1", "localhost"))) {
+    stop("The app runs analysis code, so it can only be used on your own computer (host 127.0.0.1).")
+  }
+
+  invisible(TRUE)
 }

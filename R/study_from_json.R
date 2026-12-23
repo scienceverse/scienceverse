@@ -29,7 +29,7 @@ study_from_json <- function(filename) {
       # check the function exists
       if (!exists(func, envir = env)) {
         stop("The function ", func, " in analysis ", i, " is not defined")
-      } else if (parse(text=paste0("env$",func)) %>% eval() %>% is.function() == FALSE) {
+      } else if (!is.function(get(func, envir = env))) {
         stop("The function ", func, " in analysis ", i, " is not a function")
       } else {
         # load the function as code

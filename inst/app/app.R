@@ -2107,4 +2107,18 @@ server <- function(input, output, session) {
 
 } # end server()
 
-shinyApp(ui, server)
+# The app runs the analysis code in a study. That is fine on your own computer, but
+# on a server any visitor could run code there. So it only starts from scivrs_app().
+if (isTRUE(getOption("scienceverse.local_app")) && Sys.getenv("SHINY_PORT") == "") {
+  shinyApp(ui, server)
+} else {
+  shinyApp(
+    ui = fluidPage(
+      h2("Scienceverse"),
+      p("This app runs analysis code, so it only works on your own computer. In R, install the package and start the app with:"),
+      pre("remotes::install_github(\"scienceverse/scienceverse\")\nscienceverse::scivrs_app()"),
+      a("scienceverse on GitHub", href = "https://github.com/scienceverse/scienceverse")
+    ),
+    server = function(input, output, session) {}
+  )
+}
